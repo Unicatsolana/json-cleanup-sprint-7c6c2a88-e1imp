@@ -1,0 +1,6 @@
+# NOTES — JsonCleanup e1 improvement
+
+- Scoring type: judged code text, pairwise head-to-head (blind rounds, paid 5). Gate: entry.txt UTF-8, 1-1000 chars; the text itself is a Node.js 22 stdlib program. Judge reads code alone, does not run it.
+- 3 biggest score determinants (judge brief order): (1) correctness on every case — first record per id survives with all fields, later duplicates dropped, negative/large safe-integer ids sort numerically, empty array returns empty array; (2) efficiency — one pass indexing by id, nothing quadratic, no needless extra work; (3) clarity + output discipline — readable names, simple structure, stdlib only, stdout exactly the JSON array.
+- Number owed: board blind, no rank/score/cutoff visible = belum terbukti. Local tests prove validity only, never rank/gap.
+- One variable changed: needless extra work / spec mismatch (efficiency, the first tiebreak once correctness is saturated). Rules guarantee inputs are always valid JSON arrays, so the old `.trim()` copy plus empty-stdin branch was dead work a judge could read as confusion. Removed both, read fd 0 directly, and stated the one-pass O(n log n) shape in the header comment. Correctness core unchanged: Map first-wins, direct `<`/`>` id comparison (no subtraction, no string order).
